@@ -245,5 +245,36 @@
 
     <footer class="foot">Dhamma Thawta · Official Theravada Dhamma Archive</footer>
   </main>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var code = params.get("code");
+      var err = params.get("error");
+      if (!code && !err) return;
+      var wrap = document.querySelector(".wrap");
+      var box = document.createElement("div");
+      box.id = "tiktok-oauth-box";
+      box.style.cssText = "background:#1e0a0c;border:1.5px solid #e6ab37;border-radius:16px;padding:16px;margin-bottom:8px;";
+      if (err) {
+        box.innerHTML = '<div style="font-weight:800;color:#fca5a5;font-size:14px;">TikTok Authorization Error</div><div style="font-size:12px;color:#e5d3c5;margin-top:6px;">' + (params.get("error_description") || err) + '</div>';
+      } else {
+        box.innerHTML =
+          '<div style="font-weight:800;color:#f3c667;font-size:14px;">TikTok Authorization Ready</div>' +
+          '<div style="font-size:12px;color:#d6c6b6;margin:6px 0 10px;">Copy this code and paste it back to Dhamma Thawta Studio:</div>' +
+          '<input id="tt-code" readonly style="width:100%;background:#110608;color:#fff;border:1px solid rgba(230,171,55,0.45);border-radius:10px;padding:10px;font-family:monospace;font-size:12px;" />' +
+          '<button id="tt-copy" style="margin-top:10px;width:100%;background:#e6ab37;color:#1b080a;font-weight:800;border:none;border-radius:10px;padding:10px;cursor:pointer;">Copy Authorization Code</button>';
+      }
+      wrap.insertBefore(box, wrap.firstChild);
+      if (code) {
+        var inp = document.getElementById("tt-code");
+        inp.value = code;
+        document.getElementById("tt-copy").onclick = function () {
+          navigator.clipboard.writeText(code);
+          this.textContent = "Copied!";
+        };
+      }
+    })();
+  </script>
 </body>
 </html>
