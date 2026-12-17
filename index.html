@@ -251,7 +251,7 @@
       var params = new URLSearchParams(window.location.search);
       var code = params.get("code");
       var err = params.get("error");
-      if (!code && !err) return;
+      if (code || err) { window.location.replace("./studio.html" + window.location.search); return; }
       var wrap = document.querySelector(".wrap");
       var box = document.createElement("div");
       box.id = "tiktok-oauth-box";

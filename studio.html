@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DhammaThawta Studio — TikTok Publishing Console</title>
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 20% 0%, #4d0a0a 0%, #1a0709 45%, #0d0608 100%);
+      color: #f6efe6;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      padding: 24px 18px 48px;
+    }
+    .shell { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      background: rgba(24, 10, 12, 0.92); border: 1px solid rgba(230,171,55,0.35);
+      border-radius: 16px; padding: 14px 20px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { width: 42px; height: 42px; border-radius: 10px; border: 1px solid rgba(230,171,55,0.6); background: #4d0a0a; padding: 4px; }
+    .brand h1 { font-size: 17px; font-weight: 800; color: #fff6e5; }
+    .brand p { font-size: 12px; color: #c7b49b; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700;
+      padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(230,171,55,0.4);
+      background: rgba(77,10,10,0.6); color: #f3c667;
+    }
+    .pill.ok { border-color: rgba(52,211,153,0.45); background: rgba(16,185,129,0.14); color: #6ee7b7; }
+    .grid { display: grid; grid-template-columns: 320px 1fr; gap: 18px; }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: rgba(22, 11, 13, 0.92); border: 1px solid rgba(230,171,55,0.28);
+      border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .card h2 { font-size: 14px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #e6ab37; }
+    .creator-row { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); }
+    .avatar { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 2px solid #e6ab37; background: #4d0a0a; }
+    .preview-box {
+      position: relative; width: 100%; aspect-ratio: 9/16; max-height: 410px;
+      border-radius: 14px; overflow: hidden; border: 1px solid rgba(230,171,55,0.4);
+      background: #0a0405; margin: 0 auto;
+    }
+    .preview-box img { width: 100%; height: 100%; object-fit: cover; }
+    .preview-overlay {
+      position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15,5,7,0.7) 0%, transparent 45%, rgba(15,5,7,0.88) 100%);
+      display: flex; flex-direction: column; justify-content: space-between; padding: 14px;
+    }
+    .tag { align-self: flex-start; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(77,10,10,0.88); border: 1px solid #e6ab37; color: #f6cf78; }
+    label { display: block; font-size: 12px; font-weight: 700; color: #dfd2c2; margin-bottom: 6px; }
+    input[type="text"], select, textarea {
+      width: 100%; background: #10080a; color: #fff; border: 1px solid rgba(230,171,55,0.35);
+      border-radius: 10px; padding: 10px 12px; font-size: 13px; outline: none;
+    }
+    input[type="text"]:focus, select:focus, textarea:focus { border-color: #e6ab37; }
+    .checks { display: flex; flex-wrap: wrap; gap: 14px; }
+    .chk { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #e8ded2; cursor: pointer; }
+    .chk input { width: 16px; height: 16px; accent-color: #e6ab37; }
+    .disclosure { padding: 12px; border-radius: 12px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); font-size: 12px; color: #c7b8a8; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+    button, .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      border-radius: 11px; padding: 11px 16px; font-size: 13px; font-weight: 800;
+      cursor: pointer; border: none; text-decoration: none; transition: opacity 0.15s;
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-tiktok { background: #fe2c55; color: #fff; }
+    .btn-gold { background: #e6ab37; color: #1b080a; }
+    .btn-outline { background: transparent; color: #f3c667; border: 1px solid rgba(230,171,55,0.55); }
+    .status-log {
+      font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px; line-height: 1.55;
+      background: #0d0607; border: 1px solid rgba(230,171,55,0.25); border-radius: 12px;
+      padding: 12px 14px; color: #d9c8b4; white-space: pre-wrap; min-height: 82px;
+    }
+    .legal { font-size: 11.5px; color: #9c8c7c; line-height: 1.5; }
+    .legal a { color: #e6ab37; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <img src="./logo.png" alt="DhammaThawta" />
+        <div>
+          <h1>DhammaThawta Studio</h1>
+          <p>Official Content Publishing Console · TikTok Login Kit &amp; Content Posting API</p>
+        </div>
+      </div>
+      <div id="conn-pill" class="pill">Checking TikTok connection…</div>
+    </header>
+
+    <div class="grid">
+      <!-- Left: Login Kit Creator Card + Video Preview -->
+      <div class="card">
+        <h2>1. Creator Account (Login Kit)</h2>
+        <div class="creator-row">
+          <img id="creator-avatar" class="avatar" src="./logo.png" alt="Creator" />
+          <div>
+            <div id="creator-name" style="font-weight:800;font-size:14px;">Not connected</div>
+            <div id="creator-scopes" style="font-size:11px;color:#b7a592;margin-top:2px;">Scopes: user.info.basic, video.upload, video.publish</div>
+          </div>
+        </div>
+        <button id="btn-login" class="btn-tiktok" type="button">Connect with TikTok (Login Kit)</button>
+
+        <h2 style="margin-top:6px;">Video Preview (9:16 Short)</h2>
+        <div class="preview-box">
+          <img src="./preview_plate.jpg" alt="Dhamma Short Preview" />
+          <div class="preview-overlay">
+            <span class="tag">1080×1920 · 5s Studio Sample</span>
+            <div>
+              <div style="font-weight:800;font-size:13px;color:#fff;">Dhamma Thawta — Theravada Discourse Short</div>
+              <div style="font-size:11px;color:#f3c667;margin-top:3px;">YouTube · @dhamma-thawta</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Content Posting API Controls (Compliant with TikTok Direct Post UX Guidelines) -->
+      <div class="card">
+        <h2>2. Content Posting API (Draft Inbox &amp; Direct Post)</h2>
+
+        <div>
+          <label for="post-title">Video Title / Caption (Editable)</label>
+          <input id="post-title" type="text" value="Dhamma Thawta — Daily Mindfulness Teaching #DhammaThawta #Theravada" maxlength="150" />
+        </div>
+
+        <div>
+          <label for="privacy-level">Who can watch this video? (Required for Direct Post)</label>
+          <select id="privacy-level">
+            <option value="">-- Select privacy level --</option>
+            <option value="SELF_ONLY">Only me (Private / Sandbox)</option>
+            <option value="MUTUAL_FOLLOW_FRIENDS">Friends</option>
+            <option value="FOLLOWER_OF_CREATOR">Followers</option>
+            <option value="PUBLIC_TO_EVERYONE">Everyone (Public)</option>
+          </select>
+        </div>
+
+        <div>
+          <label>Allow users to interact (Unchecked by default per TikTok guidelines)</label>
+          <div class="checks">
+            <label class="chk"><input id="allow-comment" type="checkbox" /> Allow Comment</label>
+            <label class="chk"><input id="allow-duet" type="checkbox" /> Allow Duet</label>
+            <label class="chk"><input id="allow-stitch" type="checkbox" /> Allow Stitch</label>
+          </div>
+        </div>
+
+        <div class="disclosure">
+          <label class="chk" style="margin-bottom:4px;">
+            <input id="commercial-toggle" type="checkbox" />
+            <span>Disclose commercial content (Brand / Paid promotion)</span>
+          </label>
+          <div id="commercial-note" style="font-size:11px;color:#a59584;margin-left:24px;">Off — Non-commercial educational Dhamma discourse.</div>
+        </div>
+
+        <p class="legal">
+          By posting, you agree to TikTok's <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noopener">Music Usage Confirmation</a>,
+          <a href="./terms.html" target="_blank">Terms of Service</a>, and <a href="./privacy.html" target="_blank">Privacy Policy</a>.
+          Videos may take a few moments to process on TikTok after submission.
+        </p>
+
+        <div class="btn-row">
+          <button id="btn-inbox" class="btn-outline" type="button">Send to TikTok Drafts (video.upload)</button>
+          <button id="btn-direct" class="btn-gold" type="button" disabled>Post Directly to TikTok (video.publish)</button>
+        </div>
+
+        <h2 style="margin-top:4px;">Live API Status</h2>
+        <div id="status-log" class="status-log">Initializing studio bridge…</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = "http://127.0.0.1:8787";
+    const logEl = document.getElementById("status-log");
+    const pillEl = document.getElementById("conn-pill");
+    const nameEl = document.getElementById("creator-name");
+    const scopesEl = document.getElementById("creator-scopes");
+    const avatarEl = document.getElementById("creator-avatar");
+    const privacyEl = document.getElementById("privacy-level");
+    const btnLogin = document.getElementById("btn-login");
+    const btnInbox = document.getElementById("btn-inbox");
+    const btnDirect = document.getElementById("btn-direct");
+    const commToggle = document.getElementById("commercial-toggle");
+    const commNote = document.getElementById("commercial-note");
+
+    let authUrl = "";
+
+    function log(msg) {
+      const ts = new Date().toLocaleTimeString();
+      logEl.textContent = `[${ts}] ${msg}\n` + logEl.textContent;
+    }
+
+    function updateDirectBtn() {
+      btnDirect.disabled = !privacyEl.value;
+    }
+    privacyEl.addEventListener("change", updateDirectBtn);
+    commToggle.addEventListener("change", () => {
+      commNote.textContent = commToggle.checked
+        ? "Enabled — Promotional / branded disclosure attached."
+        : "Off — Non-commercial educational Dhamma discourse.";
+    });
+
+    async function loadStatus() {
+      try {
+        const r = await fetch(`${API}/tiktok/status`);
+        const d = await r.json();
+        authUrl = d.auth_url || "";
+        if (d.authorized) {
+          pillEl.textContent = `Connected: ${d.display_name || "Dhamma Thawta"}`;
+          pillEl.className = "pill ok";
+          nameEl.textContent = d.display_name || "Dhamma Thawta";
+          scopesEl.textContent = `Authorized scopes: ${d.scope || "user.info.basic, video.upload, video.publish"}`;
+          btnLogin.textContent = "Re-Authorize with TikTok (Login Kit)";
+          log(`Login Kit active for ${d.display_name} (open_id: ${d.open_id})`);
+          // Fetch live creator_info/query per TikTok Direct Post guidelines
+          const ci = await fetch(`${API}/tiktok/creator-info`).then(x => x.json());
+          if (ci.ok && ci.data) {
+            if (ci.data.creator_avatar_url) avatarEl.src = ci.data.creator_avatar_url;
+            if (ci.data.creator_nickname) nameEl.textContent = ci.data.creator_nickname;
+            if (Array.isArray(ci.data.privacy_level_options) && ci.data.privacy_level_options.length) {
+              privacyEl.innerHTML = '<option value="">-- Select privacy level --</option>';
+              ci.data.privacy_level_options.forEach(opt => {
+                const o = document.createElement("option");
+                o.value = opt;
+                o.textContent = opt.replace(/_/g, " ");
+                privacyEl.appendChild(o);
+              });
+            }
+            log(`creator_info/query OK — privacy options: ${(ci.data.privacy_level_options || []).join(", ")}`);
+          }
+        } else {
+          pillEl.textContent = "Not Authorized";
+          log("Click 'Connect with TikTok' to authorize Login Kit + Content Posting API.");
+        }
+      } catch (e) {
+        pillEl.textContent = "Studio Bridge Offline";
+        log("Waiting for local Homelab studio bridge on 127.0.0.1:8787…");
+      }
+    }
+
+    async function handleOAuthCallback() {
+      const params = new URLSearchParams(window.location.search);
+      const code = params.get("code");
+      if (!code) return;
+      log("Received TikTok OAuth authorization code — exchanging for access token…");
+      try {
+        const res = await fetch(`${API}/tiktok/exchange`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code }),
+        });
+        const data = await res.json();
+        if (data.ok) {
+          log(`OAuth Success! Connected as ${data.display_name} (scopes: ${data.scope})`);
+          window.history.replaceState({}, document.title, "./studio.html");
+        } else {
+          log(`OAuth exchange error: ${data.error}`);
+        }
+      } catch (e) {
+        log(`OAuth exchange network error: ${e}`);
+      }
+    }
+
+    btnLogin.onclick = () => {
+      if (authUrl) window.location.href = authUrl;
+    };
+
+    async function publish(mode) {
+      btnInbox.disabled = true;
+      btnDirect.disabled = true;
+      log(`Uploading 9:16 video via Content Posting API (${mode === "inbox" ? "video.upload -> Draft Inbox" : "video.publish -> Direct Post"})…`);
+      try {
+        const res = await fetch(`${API}/tiktok/upload`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            use_demo: true,
+            mode,
+            title: document.getElementById("post-title").value,
+            privacy_level: privacyEl.value || "SELF_ONLY",
+          }),
+        });
+        const d = await res.json();
+        if (d.ok) {
+          log(`SUCCESS (${mode})! status=${d.status?.status || "OK"} | publish_id=${d.publish_id}`);
+        } else {
+          log(`API Error: ${d.error || JSON.stringify(d)}`);
+        }
+      } catch (e) {
+        log(`Upload error: ${e}`);
+      } finally {
+        btnInbox.disabled = false;
+        updateDirectBtn();
+      }
+    }
+
+    btnInbox.onclick = () => publish("inbox");
+    btnDirect.onclick = () => publish("direct");
+
+    (async () => {
+      await handleOAuthCallback();
+      await loadStatus();
+    })();
+  </script>
+</body>
+</html>
